@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="INDHUMATHI .M - B.E. Computer Science & Engineering Student | Interactive 3D Glassmorphic Portfolio & Resume Studio" />
+  <title>INDHUMATHI .M | Interactive 3D Portfolio &amp; Studio</title>
+
+  <!-- Google Fonts: Poppins & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js for Interactive 3D Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- QRious for Dynamic QR Code Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <style>
+    /* =========================================================
+       DISCIPLINED 60-30-10 RESUME-DRIVEN COLOR SYSTEM
+       60% Dominant Base: Deep Midnight Navy (--bg-base)
+       30% Secondary Surface: Slate Glass (--surface-glass)
+       10% Focused Accent: Crisp Cyan-Azure (--accent-primary / --accent-secondary)
+       ========================================================= */
+    :root {
+      --bg-base: #060b19;
+      --bg-elevated: #0a1124;
+      --surface-glass: rgba(15, 23, 42, 0.65);
+      --surface-border: rgba(148, 163, 184, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* 10% Focused Engineering Accent */
+      --accent-primary: #0ea5e9;
+      --accent-secondary: #6366f1;
+      --accent-tertiary: #38bdf8;
+      --accent-gold: #0ea5e9;
+    }
+
+    html.light-theme {
+      --bg-base: #f8fafc;
+      --bg-elevated: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.86);
+      --surface-border: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: #0284c7;
+      --accent-secondary: #4f46e5;
+      --accent-tertiary: #0284c7;
+      --accent-gold: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Loading Screen */
+    #loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #060b19;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #loader-screen.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Top Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary), var(--accent-secondary));
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent-primary) 55%, transparent);
+      transition: width 0.08s linear;
+    }
+
+    /* Custom Magnetic Cursor (Desktop) */
+    #custom-cursor {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-primary);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+      pointer-events: none;
+      z-index: 9990;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    #custom-cursor.cursor-hover {
+      width: 46px;
+      height: 46px;
+      border-color: var(--accent-tertiary);
+      background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    }
+    @media (max-width: 1024px) {
+      #custom-cursor { display: none !important; }
+    }
+
+    /* Fixed 3D Canvas & Ambient Motion Overlays */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 16% 20%, color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 46%),
+        radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--accent-secondary) 16%, transparent), transparent 48%);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { opacity: 0.72; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 1; transform: translate3d(-1.5%, 1.5%, 0) scale(1.06); }
+    }
+
+    .hex-grid-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%230ea5e9' stroke-width='0.6' stroke-opacity='0.45'/%3E%3C/svg%3E");
+      animation: gridPan 45s linear infinite;
+    }
+    @keyframes gridPan {
+      0% { background-position: 0 0; }
+      100% { background-position: 112px 200px; }
+    }
+
+    /* Glassmorphism Surface (30% Secondary Token) */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--surface-border);
+      box-shadow: 0 12px 32px -8px rgba(2, 6, 23, 0.42);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.35s ease;
+    }
+    .glass-card:hover {
+      border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+      box-shadow: 0 18px 40px -10px color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    }
+
+    /* Analogous Cyan-Azure Gradient Text (Strict 10% Accent Discipline) */
+    .gradient-text {
+      background: linear-gradient(90deg, var(--accent-tertiary), var(--accent-primary), var(--accent-secondary), var(--accent-primary), var(--accent-tertiary));
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShift 9s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Profile Photo Ring & Floating Animation */
+    .profile-ring-wrap {
+      position: relative;
+      padding: 6px;
+      background: conic-gradient(from 0deg, var(--accent-primary), var(--accent-tertiary), var(--accent-secondary), var(--accent-primary));
+      box-shadow: 0 0 38px color-mix(in srgb, var(--accent-primary) 32%, transparent), 0 0 65px color-mix(in srgb, var(--accent-secondary) 20%, transparent);
+    }
+    .ring-spin {
+      animation: spin360 9s linear infinite;
+    }
+    .ring-counter-spin {
+      animation: counterSpin360 9s linear infinite;
+    }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    @keyframes counterSpin360 { to { transform: rotate(-360deg); } }
+
+    .float-anim {
+      animation: floatGentle 5.5s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Typing Blinker */
+    .typing-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      background-color: var(--accent-primary);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Studio Drawer */
+    #studio-drawer {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #studio-drawer.closed {
+      transform: translateX(100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+    /* Print Styles for Resume */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-resume-sheet, #printable-resume-sheet * { visibility: visible; }
+      #printable-resume-sheet {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 24px !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Loading Screen -->
+  <div id="loader-screen">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-display font-extrabold text-2xl text-white shadow-2xl shadow-sky-500/40 animate-bounce mb-5">
+      IM
+    </div>
+    <p class="font-mono text-xs tracking-[0.28em] uppercase text-sky-400 mb-3">Initializing Kinetic 3D Stage</p>
+    <div class="w-56 h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div id="loader-bar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <!-- Top Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div id="custom-cursor"></div>
+
+  <!-- Interactive 3D WebGL Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="aurora-layer"></div>
+  <div id="hex-layer" class="hex-grid-layer"></div>
+
+  <!-- Floating Background Motion Scene & Speed Switcher (Bottom-Left) -->
+  <div class="fixed bottom-4 left-4 z-30 glass-card rounded-2xl p-2 flex items-center gap-1.5 shadow-xl border border-[var(--surface-border)]">
+    <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono text-[var(--accent-primary)]">
+      <i class="fa-solid fa-wave-square"></i>
+      <span>Motion</span>
+    </span>
+    <select id="quick-bg-scene" aria-label="Background Motion Scene" class="bg-transparent text-xs font-medium px-2 py-1 rounded-xl border border-[var(--surface-border)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer">
+      <option value="constellation" class="bg-slate-900 text-slate-100">Neural Constellation</option>
+      <option value="wavegrid" class="bg-slate-900 text-slate-100">Cybernetic Wave Grid</option>
+      <option value="orbital" class="bg-slate-900 text-slate-100">Orbital Code Rings</option>
+      <option value="aurora" class="bg-slate-900 text-slate-100">Aurora Light Ribbons</option>
+    </select>
+    <button id="quick-motion-speed" title="Cycle Motion Speed (Dynamic / Calm / Reduced)" class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-mono text-[var(--text-secondary)] transition-colors">
+      Dynamic
+    </button>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="fixed top-0 inset-x-0 z-40 border-b border-[var(--surface-border)] bg-[var(--bg-base)]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-white shadow-lg" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+          IM
+        </div>
+        <div class="hidden sm:block">
+          <span id="nav-brand-name" class="font-display font-bold text-base tracking-wide block leading-none">INDHUMATHI .M</span>
+          <span class="text-[10px] font-mono text-[var(--accent-primary)] tracking-widest uppercase">CSE &bull; Portfolio OS</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden xl:flex items-center gap-5 text-xs font-medium text-[var(--text-secondary)]">
+        <a href="#about" class="hover:text-[var(--accent-primary)] transition-colors">About</a>
+        <a href="#skills" class="hover:text-[var(--accent-primary)] transition-colors">Skills</a>
+        <a href="#projects" class="hover:text-[var(--accent-primary)] transition-colors">Projects</a>
+        <a href="#education" class="hover:text-[var(--accent-primary)] transition-colors">Education</a>
+        <a href="#certifications" class="hover:text-[var(--accent-primary)] transition-colors">Certifications</a>
+        <a href="#resume-hub" class="hover:text-[var(--accent-primary)] transition-colors">Resume Hub</a>
+        <a href="#color-theory" class="hover:text-[var(--accent-primary)] transition-colors">Color Theory</a>
+        <a href="#contact" class="hover:text-[var(--accent-primary)] transition-colors">Contact</a>
+      </nav>
+
+      <!-- Global Search Bar -->
+      <div class="relative flex-1 max-w-xs hidden md:block">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]"></i>
+        <input id="global-search-input" type="text" placeholder="Search skills, projects, certs... (Ctrl+K)" class="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-white/5 border border-[var(--surface-border)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors" />
+        <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)] hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Action Controls: Theme Mode & Live Studio Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="theme-mode-toggle" title="Toggle Dark / Light Mode" class="p-2.5 rounded-xl glass-card text-xs sm:text-sm hover:scale-105 transition-transform">
+          <i id="theme-mode-icon" class="fa-solid fa-sun text-sky-400"></i>
+        </button>
+
+        <button id="open-studio-btn" class="px-3.5 py-2.5 rounded-xl font-semibold text-xs text-white flex items-center gap-2 shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="hidden sm:inline">Edit Portfolio</span>
+        </button>
+
+        <button id="mobile-nav-btn" aria-label="Open Navigation" class="xl:hidden p-2.5 rounded-xl glass-card text-sm">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation & Search Drawer -->
+    <div id="mobile-nav-menu" class="hidden xl:hidden px-4 pt-2 pb-5 border-t border-[var(--surface-border)] bg-[var(--bg-base)]/95 space-y-3">
+      <div class="relative md:hidden">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]"></i>
+        <input id="mobile-search-input" type="text" placeholder="Search portfolio..." class="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-white/5 border border-[var(--surface-border)] focus:outline-none focus:border-[var(--accent-primary)]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+        <a href="#about" class="mobile-link p-2 rounded-lg hover:bg-white/5">About Me</a>
+        <a href="#skills" class="mobile-link p-2 rounded-lg hover:bg-white/5">Skills</a>
+        <a href="#projects" class="mobile-link p-2 rounded-lg hover:bg-white/5">Projects</a>
+        <a href="#education" class="mobile-link p-2 rounded-lg hover:bg-white/5">Education &amp; Internships</a>
+        <a href="#certifications" class="mobile-link p-2 rounded-lg hover:bg-white/5">Certifications</a>
+        <a href="#resume-hub" class="mobile-link p-2 rounded-lg hover:bg-white/5">Resume Hub</a>
+        <a href="#color-theory" class="mobile-link p-2 rounded-lg hover:bg-white/5">Color Theory</a>
+        <a href="#contact" class="mobile-link p-2 rounded-lg hover:bg-white/5">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Filter Banner (Visible when searching) -->
+  <div id="search-status-bar" class="hidden fixed top-20 inset-x-0 z-30 bg-sky-600/95 text-white text-xs py-2 px-4 text-center backdrop-blur-md">
+    <span id="search-status-text">Filtering portfolio items...</span>
+    <button id="reset-search-banner" class="ml-3 underline font-semibold">Show All</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="pt-20">
+
+    <!-- =========================================================
+         1. HERO SECTION WITH EDITABLE PROFILE PHOTO STUDIO
+         ========================================================= -->
+    <section id="hero" class="min-h-[90vh] flex items-center py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card text-xs font-medium text-[var(--accent-primary)]">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+            <span id="hero-status-badge">Open to Software &amp; Web Development Internships</span>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs sm:text-sm font-mono uppercase tracking-[0.26em] text-[var(--text-muted)]">Welcome to the Digital Portfolio of</p>
+            <h1 id="hero-name" class="font-display text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight leading-tight">
+              <span class="gradient-text">INDHUMATHI .M</span>
+            </h1>
+            <h2 id="hero-subtitle" class="font-display text-lg sm:text-2xl font-semibold text-[var(--text-secondary)]">
+              Computer Science Engineering Student
+            </h2>
+          </div>
+
+          <!-- Animated Typing Role -->
+          <div class="h-9 flex items-center justify-center lg:justify-start text-base sm:text-xl font-medium">
+            <span class="text-[var(--text-muted)] mr-2">Aspiring</span>
+            <span id="typing-role" class="font-semibold" style="color: var(--accent-primary);"></span>
+            <span class="typing-cursor"></span>
+          </div>
+
+          <p id="hero-tagline" class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Motivated second-year B.E. Computer Science and Engineering student at Panimalar Engineering College with hands-on web development internship experience and strong foundations in C, Java, Python, HTML, CSS, and MySQL.
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a href="#resume-hub" class="px-6 py-3.5 rounded-2xl font-semibold text-sm text-white shadow-xl hover:scale-[1.02] transition-all flex items-center gap-2.5" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+              <i class="fa-solid fa-file-arrow-down"></i>
+              <span>Resume Hub &amp; PDF</span>
+            </a>
+            <a href="#projects" class="px-6 py-3.5 rounded-2xl glass-card font-semibold text-sm hover:border-[var(--accent-primary)] transition-all flex items-center gap-2.5">
+              <i class="fa-solid fa-layer-group" style="color: var(--accent-primary);"></i>
+              <span>Explore Projects</span>
+            </a>
+            <a href="#contact" class="px-6 py-3.5 rounded-2xl glass-card font-semibold text-sm hover:border-[var(--accent-secondary)] transition-all flex items-center gap-2.5">
+              <i class="fa-solid fa-paper-plane" style="color: var(--accent-secondary);"></i>
+              <span>Contact Me</span>
+            </a>
+          </div>
+
+          <!-- Quick Social Pills -->
+          <div id="hero-socials" class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2"></div>
+        </div>
+
+        <!-- Right: Premium Interactive Profile Photo Card -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative float-anim group">
+            <!-- Rotating Gradient Ring -->
+            <div id="profile-ring-container" class="profile-ring-wrap ring-spin w-64 h-64 sm:w-80 sm:h-80 rounded-full">
+              <div id="profile-inner-mask" class="ring-counter-spin w-full h-full rounded-full overflow-hidden bg-[var(--bg-elevated)] border-4 border-[var(--bg-base)] relative">
+                <img id="hero-profile-img" alt="INDHUMATHI .M Profile Photo" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+
+                <!-- Hover Upload / Customize Overlay -->
+                <button onclick="openStudioTab('photo')" class="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white p-4 text-center cursor-pointer">
+                  <i class="fa-solid fa-camera-rotate text-2xl text-sky-400"></i>
+                  <span class="text-xs font-semibold">Replace / Crop Photo</span>
+                  <span class="text-[10px] text-slate-300">Drag &amp; drop or remove background</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Credential Badges -->
+            <div class="glass-card px-3.5 py-2 rounded-2xl absolute -top-2 -left-3 sm:-left-6 flex items-center gap-2 shadow-xl">
+              <i class="fa-brands fa-java" style="color: var(--accent-primary);"></i>
+              <span class="text-xs font-semibold">NPTEL Java</span>
+            </div>
+
+            <div class="glass-card px-3.5 py-2 rounded-2xl absolute -bottom-2 -right-3 sm:-right-6 flex items-center gap-2 shadow-xl">
+              <i class="fa-solid fa-code" style="color: var(--accent-tertiary);"></i>
+              <span class="text-xs font-semibold">B.E. CSE (2nd Yr)</span>
+            </div>
+          </div>
+
+          <button onclick="openStudioTab('photo')" class="mt-6 text-xs font-mono text-[var(--text-muted)] hover:text-[var(--accent-primary)] flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Customize Profile Frame &amp; Photo</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. ABOUT ME & CAREER OBJECTIVE
+         ========================================================= -->
+    <section id="about" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">01 // Profile Overview</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-1">
+              About <span class="gradient-text">Me</span>
+            </h2>
+          </div>
+          <button onclick="openStudioTab('profile')" class="self-start sm:self-auto px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-primary)] flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square" style="color: var(--accent-primary);"></i>
+            <span>Edit Bio &amp; Objective</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <!-- Narrative & Objective -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-9 space-y-5">
+            <h3 class="font-display text-xl sm:text-2xl font-bold flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/15 flex items-center justify-center" style="color: var(--accent-primary);">
+                <i class="fa-solid fa-user-astronaut"></i>
+              </span>
+              <span>Career Objective &amp; Mindset</span>
+            </h3>
+            <p id="about-objective" class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed"></p>
+            <p id="about-bio" class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed"></p>
+          </div>
+
+          <!-- Strengths, Languages & Location -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="glass-card rounded-3xl p-6">
+              <h4 class="font-display font-bold text-lg mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-bolt" style="color: var(--accent-primary);"></i>
+                <span>Core Strengths</span>
+              </h4>
+              <div id="strengths-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6">
+              <h4 class="font-display font-bold text-lg mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-language" style="color: var(--accent-secondary);"></i>
+                <span>Languages Known</span>
+              </h4>
+              <div id="languages-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6">
+              <h4 class="font-display font-bold text-lg mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-location-dot" style="color: var(--accent-tertiary);"></i>
+                <span>Current Base</span>
+              </h4>
+              <p id="about-location" class="text-sm text-[var(--text-secondary)]">Chennai, Tamil Nadu, India</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. TECHNICAL SKILLS
+         ========================================================= -->
+    <section id="skills" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">02 // Technical Stack</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-1">
+              Skills &amp; <span class="gradient-text">Capabilities</span>
+            </h2>
+          </div>
+          <button onclick="openStudioTab('skills')" class="self-start sm:self-auto px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-primary)] flex items-center gap-2">
+            <i class="fa-solid fa-plus" style="color: var(--accent-primary);"></i>
+            <span>Manage Skills</span>
+          </button>
+        </div>
+
+        <div id="skills-container" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. PROJECTS SHOWCASE
+         ========================================================= -->
+    <section id="projects" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-secondary);">03 // Engineering Builds</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-1">
+              Featured <span class="gradient-text">Projects</span>
+            </h2>
+          </div>
+          <button onclick="openStudioTab('projects')" class="self-start sm:self-auto px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-secondary)] flex items-center gap-2">
+            <i class="fa-solid fa-plus" style="color: var(--accent-secondary);"></i>
+            <span>Add / Edit Projects</span>
+          </button>
+        </div>
+
+        <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. EDUCATION (COLLEGE, HSC, SSLC) & INTERNSHIP EXPERIENCE
+         ========================================================= -->
+    <section id="education" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-tertiary);">04 // Academic &amp; Industry Journey</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-1">
+              Education &amp; <span class="gradient-text">Internships</span>
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openStudioTab('education')" class="px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-secondary)] flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap" style="color: var(--accent-secondary);"></i>
+              <span>Edit Education</span>
+            </button>
+            <button onclick="openStudioTab('experience')" class="px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-primary)] flex items-center gap-2">
+              <i class="fa-solid fa-briefcase" style="color: var(--accent-primary);"></i>
+              <span>Edit Internships</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          <!-- Academic Timeline (College, HSC, SSLC) -->
+          <div>
+            <h3 class="font-display text-xl font-bold mb-6 flex items-center gap-2.5">
+              <i class="fa-solid fa-building-columns" style="color: var(--accent-secondary);"></i>
+              <span>Academic Timeline (College, HSC &amp; SSLC)</span>
+            </h3>
+            <div id="education-container" class="relative pl-6 border-l-2 border-indigo-500/40 space-y-6">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Internship Timeline -->
+          <div>
+            <h3 class="font-display text-xl font-bold mb-6 flex items-center gap-2.5">
+              <i class="fa-solid fa-laptop-code" style="color: var(--accent-primary);"></i>
+              <span>Internship Experience</span>
+            </h3>
+            <div id="experience-container" class="relative pl-6 border-l-2 border-sky-500/40 space-y-6">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. CERTIFICATIONS & ACHIEVEMENTS
+         ========================================================= -->
+    <section id="certifications" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto space-y-16">
+        <!-- Certifications -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">05 // Verified Credentials</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                Professional <span class="gradient-text">Certifications</span>
+              </h2>
+            </div>
+            <button onclick="openStudioTab('certifications')" class="self-start sm:self-auto px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-primary)] flex items-center gap-2">
+              <i class="fa-solid fa-plus" style="color: var(--accent-primary);"></i>
+              <span>Manage Certifications</span>
+            </button>
+          </div>
+
+          <div id="certifications-container" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div id="achievements">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-secondary);">06 // Campus &amp; Tech Engagement</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                Achievements &amp; <span class="gradient-text">Activities</span>
+              </h2>
+            </div>
+            <button onclick="openStudioTab('achievements')" class="self-start sm:self-auto px-4 py-2 rounded-xl glass-card text-xs font-semibold hover:border-[var(--accent-secondary)] flex items-center gap-2">
+              <i class="fa-solid fa-plus" style="color: var(--accent-secondary);"></i>
+              <span>Manage Achievements</span>
+            </button>
+          </div>
+
+          <div id="achievements-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. DEDICATED INTERACTIVE RESUME HUB
+         ========================================================= -->
+    <section id="resume-hub" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">07 // Recruiter Ready</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-1">
+              Interactive <span class="gradient-text">Resume Hub</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-primary);"></i>
+            <span id="resume-version-badge">Version 2.1 &bull; Updated 2026</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Live Formatted Resume Sheet / Custom Uploaded PDF Viewer -->
+          <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-9" id="printable-resume-sheet">
+            <div id="uploaded-pdf-wrapper" class="hidden space-y-4">
+              <div class="flex items-center justify-between border-b border-[var(--surface-border)] pb-3">
+                <span class="text-xs font-mono text-sky-400 flex items-center gap-2">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span id="uploaded-pdf-filename">Custom_Resume.pdf</span>
+                </span>
+                <button id="remove-uploaded-pdf-btn" class="text-xs text-rose-400 hover:underline">Revert to Auto-Generated Sheet</button>
+              </div>
+              <iframe id="uploaded-pdf-frame" class="w-full h-[540px] rounded-2xl border border-[var(--surface-border)] bg-white" title="Uploaded Resume PDF"></iframe>
+            </div>
+
+            <div id="live-resume-sheet-content" class="space-y-6">
+              <!-- Resume Header -->
+              <div class="border-b border-[var(--surface-border)] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 id="res-name" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">INDHUMATHI .M</h3>
+                  <p id="res-title" class="text-sm font-medium mt-0.5" style="color: var(--accent-primary);">B.E. Computer Science and Engineering Student</p>
+                </div>
+                <div class="text-xs text-[var(--text-secondary)] space-y-1 sm:text-right font-mono">
+                  <p id="res-phone">+91 84384 94034</p>
+                  <p id="res-email">indhumathivanan12@gmail.com</p>
+                  <p id="res-loc">Chennai, India</p>
+                </div>
+              </div>
+
+              <!-- Objective -->
+              <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider font-bold mb-1.5" style="color: var(--accent-primary);">Career Objective</h4>
+                <p id="res-objective" class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"></p>
+              </div>
+
+              <!-- Education Summary -->
+              <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider font-bold mb-2" style="color: var(--accent-secondary);">Education</h4>
+                <div id="res-education" class="space-y-2 text-xs sm:text-sm"></div>
+              </div>
+
+              <!-- Internship Summary -->
+              <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider font-bold mb-2" style="color: var(--accent-tertiary);">Internship Experience</h4>
+                <div id="res-experience" class="space-y-2 text-xs sm:text-sm"></div>
+              </div>
+
+              <!-- Technical Skills & Certifications -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[var(--surface-border)]">
+                <div>
+                  <h4 class="text-xs font-mono uppercase tracking-wider font-bold mb-1.5" style="color: var(--accent-primary);">Technical Skills</h4>
+                  <p id="res-skills" class="text-xs text-[var(--text-secondary)] leading-relaxed"></p>
+                </div>
+                <div>
+                  <h4 class="text-xs font-mono uppercase tracking-wider font-bold mb-1.5" style="color: var(--accent-secondary);">Certifications</h4>
+                  <ul id="res-certs" class="text-xs text-[var(--text-secondary)] space-y-1 list-disc list-inside"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Resume Controls, Upload PDF & QR Code -->
+          <div class="lg:col-span-4 space-y-6">
+            <div class="glass-card rounded-3xl p-6 space-y-3.5">
+              <h4 class="font-display font-bold text-lg">Resume Actions</h4>
+
+              <button id="download-resume-btn" class="w-full py-3 px-4 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-lg hover:opacity-95 transition-all" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+                <i class="fa-solid fa-download"></i>
+                <span>Download Resume</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="window.print()" class="py-2.5 px-3 rounded-xl glass-card text-xs font-semibold flex items-center justify-center gap-2 hover:border-[var(--accent-primary)]">
+                  <i class="fa-solid fa-print" style="color: var(--accent-primary);"></i>
+                  <span>Print Resume</span>
+                </button>
+                <button id="share-resume-btn" class="py-2.5 px-3 rounded-xl glass-card text-xs font-semibold flex items-center justify-center gap-2 hover:border-[var(--accent-secondary)]">
+                  <i class="fa-solid fa-share-nodes" style="color: var(--accent-secondary);"></i>
+                  <span>Share Link</span>
+                </button>
+              </div>
+
+              <!-- Upload / Replace Resume PDF -->
+              <div class="pt-3 border-t border-[var(--surface-border)]">
+                <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">Upload / Replace Resume (PDF)</label>
+                <label class="w-full py-3 px-4 rounded-2xl border border-dashed border-[var(--accent-primary)]/50 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center justify-center gap-2 text-xs font-semibold transition-colors">
+                  <i class="fa-solid fa-file-pdf text-base" style="color: var(--accent-primary);"></i>
+                  <span id="pdf-upload-label">Choose PDF File</span>
+                  <input id="resume-pdf-input" type="file" accept="application/pdf" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Dynamic QR Code Card -->
+            <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+              <h4 class="font-display font-bold text-base">Scan for Digital Resume</h4>
+              <div class="inline-block p-3 rounded-2xl bg-white shadow-lg">
+                <canvas id="resume-qr-canvas"></canvas>
+              </div>
+              <p class="text-xs text-[var(--text-muted)]">
+                Instant mobile access to INDHUMATHI .M's live portfolio &amp; contact card.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. RESUME-DERIVED 60-30-10 COLOR THEORY ARCHITECTURE
+         ========================================================= -->
+    <section id="color-theory" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">08 // Resume-Grounded Visual Architecture</span>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-2">
+            60-30-10 <span class="gradient-text">Color Theory</span>
+          </h2>
+          <p class="text-[var(--text-muted)] text-sm sm:text-base max-w-2xl mx-auto mt-2">
+            Rather than distracting multi-color clutter, this portfolio uses a disciplined <strong class="text-[var(--text-primary)]">3-Color Monochromatic-Analogous System</strong> derived directly from INDHUMATHI .M's Computer Science &amp; Web Automation background.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="font-display font-bold text-lg">Strict 60-30-10 Spatial Ratio</h3>
+            <span class="text-xs font-mono text-[var(--text-muted)]">WCAG AAA Text Contrast &bull; Zero Visual Noise</span>
+          </div>
+
+          <!-- Exact 60% / 30% / 10% Visual Bar -->
+          <div class="w-full h-11 rounded-2xl overflow-hidden flex font-mono text-xs font-bold shadow-inner border border-[var(--surface-border)]">
+            <div class="w-[60%] bg-[#060b19] text-slate-200 flex items-center justify-center border-r border-white/10">
+              60% Midnight Navy
+            </div>
+            <div class="w-[30%] bg-slate-900/90 text-slate-300 flex items-center justify-center border-r border-white/10">
+              30% Slate Glass
+            </div>
+            <div class="w-[10%] flex items-center justify-center text-white" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+              10%
+            </div>
+          </div>
+
+          <!-- 3 Resume-Derived Color Pillars -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+            <!-- 60% Pillar -->
+            <div class="p-5 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-10 h-10 rounded-xl bg-[#060b19] border border-white/20"></div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/5 text-[var(--text-secondary)]">60% Dominant Base</span>
+              </div>
+              <h4 class="font-display font-bold text-base">Deep Midnight Navy (<span class="font-mono text-xs">#060B19</span>)</h4>
+              <p class="text-xs font-mono" style="color: var(--accent-primary);">Resume Link: B.E. CSE &bull; Panimalar Engineering College</p>
+              <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Reflects academic engineering discipline, analytical depth in C, Java &amp; Python, and low-glare readability so recruiters can scan credentials effortlessly.
+              </p>
+            </div>
+
+            <!-- 30% Pillar -->
+            <div class="p-5 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-400/30"></div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/5 text-[var(--text-secondary)]">30% Secondary Surface</span>
+              </div>
+              <h4 class="font-display font-bold text-base">Translucent Slate Steel (<span class="font-mono text-xs">#0F172A</span>)</h4>
+              <p class="text-xs font-mono" style="color: var(--accent-primary);">Resume Link: HTML/CSS Structure &bull; MySQL Precision</p>
+              <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Provides clean modular card separation inspired by structured front-end layouts and relational database schemas without introducing competing hues.
+              </p>
+            </div>
+
+            <!-- 10% Pillar -->
+            <div class="p-5 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-10 h-10 rounded-xl" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));"></div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/5 text-[var(--text-secondary)]">10% Focused Accent</span>
+              </div>
+              <h4 class="font-display font-bold text-base">Cyan-Azure &amp; Indigo (<span class="font-mono text-xs">#0EA5E9</span>)</h4>
+              <p class="text-xs font-mono" style="color: var(--accent-primary);">Resume Link: Wiztech Automation &bull; NPTEL / NASSCOM</p>
+              <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Reserved strictly for interactive CTAs, active navigation indicators, and verified credentials—guiding recruiter attention with surgical precision.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         9. CONTACT SECTION
+         ========================================================= -->
+    <section id="contact" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 reveal">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-xs font-mono uppercase tracking-[0.25em]" style="color: var(--accent-primary);">09 // Direct Connect</span>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-2">
+            Get In <span class="gradient-text">Touch</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0" style="color: var(--accent-primary);">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-mono text-[var(--text-muted)]">Email</p>
+                <a id="contact-email-link" href="mailto:indhumathivanan12@gmail.com" class="text-sm font-semibold hover:text-sky-400 truncate block">indhumathivanan12@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-500/15 flex items-center justify-center shrink-0" style="color: var(--accent-secondary);">
+                <i class="fa-solid fa-phone"></i>
+              </div>
+              <div>
+                <p class="text-xs font-mono text-[var(--text-muted)]">Phone</p>
+                <a id="contact-phone-link" href="tel:+918438494034" class="text-sm font-semibold hover:text-indigo-400">+91 84384 94034</a>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-cyan-500/15 flex items-center justify-center shrink-0" style="color: var(--accent-tertiary);">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <p class="text-xs font-mono text-[var(--text-muted)]">Location</p>
+                <p id="contact-location-text" class="text-sm font-semibold">Chennai, Tamil Nadu, India</p>
+              </div>
+            </div>
+
+            <div id="contact-socials-grid" class="grid grid-cols-2 gap-3 pt-1"></div>
+          </div>
+
+          <div class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-9">
+            <form id="contact-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-mono text-[var(--text-muted)] mb-1.5">Your Name</label>
+                  <input type="text" required placeholder="Recruiter / Collaborator" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-[var(--surface-border)] text-sm focus:outline-none focus:border-[var(--accent-primary)]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono text-[var(--text-muted)] mb-1.5">Your Email</label>
+                  <input type="email" required placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-[var(--surface-border)] text-sm focus:outline-none focus:border-[var(--accent-primary)]" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-[var(--text-muted)] mb-1.5">Subject</label>
+                <input type="text" required placeholder="Internship Opportunity / Project Collaboration" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-[var(--surface-border)] text-sm focus:outline-none focus:border-[var(--accent-primary)]" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-[var(--text-muted)] mb-1.5">Message</label>
+                <textarea rows="4" required placeholder="Write your message for INDHUMATHI .M..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-[var(--surface-border)] text-sm focus:outline-none focus:border-[var(--accent-primary)] resize-none"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl text-white font-semibold text-sm shadow-xl hover:opacity-95 transition-all flex items-center justify-center gap-2" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Send Message</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[var(--surface-border)] py-8 px-4 sm:px-6 lg:px-8 text-xs text-[var(--text-muted)]">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>&copy; <span id="footer-year"></span> <strong id="footer-name" class="text-[var(--text-primary)]">INDHUMATHI .M</strong>. Editable 3D Portfolio OS.</p>
+      <div class="flex items-center gap-4">
+        <span class="px-3 py-1 rounded-full glass-card font-mono text-[11px]">
+          <i class="fa-solid fa-eye mr-1.5" style="color: var(--accent-primary);"></i>Visitors: <strong id="visitor-counter-val">1</strong>
+        </span>
+        <button onclick="openStudioTab('config')" class="hover:text-[var(--accent-primary)] underline">Export / Import JSON</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       LIVE PORTFOLIO CUSTOMIZATION STUDIO (CMS DRAWER)
+       ========================================================= -->
+  <div id="studio-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm"></div>
+  <aside id="studio-drawer" class="closed fixed top-0 right-0 bottom-0 z-50 w-full max-w-2xl bg-[var(--bg-elevated)] border-l border-[var(--surface-border)] shadow-2xl flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-[var(--surface-border)] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-base">Live Portfolio Studio</h3>
+          <p class="text-[11px] text-[var(--text-muted)]">Edits auto-save locally &amp; update all sections immediately</p>
+        </div>
+      </div>
+      <button id="close-studio-btn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Studio Tabs -->
+    <div class="px-4 py-2.5 border-b border-[var(--surface-border)] flex gap-1.5 overflow-x-auto text-xs font-semibold shrink-0">
+      <button data-tab="profile" class="studio-tab px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 whitespace-nowrap">Profile &amp; Socials</button>
+      <button data-tab="photo" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Photo Studio</button>
+      <button data-tab="theme" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Theme &amp; Motion</button>
+      <button data-tab="education" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Education</button>
+      <button data-tab="skills" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Skills</button>
+      <button data-tab="projects" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Projects</button>
+      <button data-tab="experience" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Internships</button>
+      <button data-tab="certifications" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Certs</button>
+      <button data-tab="achievements" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">Achievements</button>
+      <button data-tab="config" class="studio-tab px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap">JSON Backup</button>
+    </div>
+
+    <!-- Dynamic Tab Body -->
+    <div id="studio-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-sm"></div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-[60] max-w-sm glass-card rounded-2xl px-4 py-3.5 border-l-4 border-sky-400 shadow-2xl translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 text-xs">
+    <i class="fa-solid fa-circle-check text-sky-400 text-base"></i>
+    <span id="toast-message">Updated successfully!</span>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC: CENTRAL CONFIG, PHOTO STUDIO, 3D ENGINE
+       ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. DEFAULT SINGLE-SOURCE-OF-TRUTH CONFIGURATION
+    // =========================================================
+    const DEFAULT_PORTFOLIO_CONFIG = {
+      personal: {
+        name: 'INDHUMATHI .M',
+        subtitle: 'Computer Science Engineering Student',
+        statusBadge: 'Open to Software & Web Development Internships',
+        roles: [
+          'Full Stack Developer',
+          'Java Developer',
+          'Python Programmer',
+          'Front-End Developer',
+          'AI Enthusiast',
+          'Problem Solver'
+        ],
+        tagline: 'Motivated second-year B.E. Computer Science and Engineering student at Panimalar Engineering College with hands-on web development internship experience and strong foundations in C, Java, Python, HTML, CSS, and MySQL.',
+        objective: 'Motivated second-year B.E. Computer Science and Engineering student with a strong interest in programming and web development, seeking an internship to apply my technical skills, learn from industry professionals and gain practical experience.',
+        bio: 'Passionate about building responsive web interfaces, intelligent software solutions, and scalable back-end architectures. Combining strong algorithmic fundamentals in Java, Python, and C with a continuous learning mindset to solve real-world engineering challenges.',
+        email: 'indhumathivanan12@gmail.com',
+        phone: '+91 84384 94034',
+        location: 'Chennai, Tamil Nadu, India',
+        resumeVersion: 'Version 2.1 • Updated 2026',
+        strengths: ['Quick Learner', 'Problem Solving', 'Communication Skills', 'Team Collaboration', 'Analytical Thinking'],
+        languages: ['Tamil (Native)', 'English (Professional)']
+      },
+      socials: [
+        { label: 'GitHub', icon: 'fa-brands fa-github', url: 'https://github.com/' },
+        { label: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', url: 'https://www.linkedin.com/' },
+        { label: 'Email', icon: 'fa-solid fa-envelope', url: 'mailto:indhumathivanan12@gmail.com' },
+        { label: 'Phone', icon: 'fa-solid fa-phone', url: 'tel:+918438494034' }
+      ],
+      profilePhoto: {
+        dataUrl: '',
+        shape: 'circle',
+        rotatingRing: true,
+        zoom: 1.0
+      },
+      theme: {
+        mode: 'dark',
+        presetName: 'Engineering Navy & Cyan',
+        primary: '#0ea5e9',
+        secondary: '#6366f1',
+        tertiary: '#38bdf8',
+        gold: '#0ea5e9',
+        bgStyle: 'constellation',
+        motionSpeed: 'dynamic',
+        customCursor: true
+      },
+      education: [
+        {
+          level: 'College (Undergraduate)',
+          degree: 'B.E. Computer Science and Engineering',
+          institution: 'Panimalar Engineering College, Chennai',
+          period: '2025 – 2029 (Currently in 2nd Year)',
+          score: 'Pursuing Honours Track',
+          details: 'Relevant Coursework: Data Structures & Algorithms, Object-Oriented Programming in Java, Database Management Systems (MySQL), Python Programming, Web Technologies.'
+        },
+        {
+          level: 'HSC (Class XII)',
+          degree: 'Higher Secondary Certificate — Computer Science Stream',
+          institution: 'Higher Secondary School, Tamil Nadu',
+          period: 'Completed 2025',
+          score: 'Mathematics & Computer Science',
+          details: 'Built early proficiency in structured programming, boolean logic, and analytical mathematics.'
+        },
+        {
+          level: 'SSLC (Class X)',
+          degree: 'Secondary School Leaving Certificate',
+          institution: 'Matriculation / State Board School, Tamil Nadu',
+          period: 'Completed 2023',
+          score: 'First Class Distinction',
+          details: 'Strong academic foundation in Science, Mathematics, and English communication.'
+        }
+      ],
+      skills: [
+        {
+          category: 'Programming Languages',
+          icon: 'fa-code',
+          items: [
+            { name: 'Java (NPTEL Certified)', level: '88%' },
+            { name: 'Python', level: '85%' },
+            { name: 'C Programming', level: '84%' },
+            { name: 'Data Structures & Algorithms', level: '82%' }
+          ]
+        },
+        {
+          category: 'Web Technologies',
+          icon: 'fa-globe',
+          items: [
+            { name: 'HTML5 Semantic Markup', level: '90%' },
+            { name: 'CSS3 & Responsive Layouts', level: '86%' },
+            { name: 'JavaScript (ES6+)', level: '78%' },
+            { name: 'UI/UX Prototyping', level: '80%' }
+          ]
+        },
+        {
+          category: 'Database & Tools',
+          icon: 'fa-database',
+          items: [
+            { name: 'MySQL Relational DB', level: '84%' },
+            { name: 'Git & GitHub', level: '82%' },
+            { name: 'VS Code', level: '92%' },
+            { name: 'Canva & Figma', level: '85%' }
+          ]
+        }
+      ],
+      projects: [
+        {
+          title: 'Health Mirror AI',
+          description: 'An intelligent wellness companion concept combining computer vision and predictive analytics to offer personalized daily health insights.',
+          tech: ['Python', 'HTML/CSS', 'AI Logic', 'MySQL'],
+          github: 'https://github.com/',
+          demo: '#projects',
+          icon: 'fa-heart-pulse'
+        },
+        {
+          title: 'Smart Water Grid & Leak Detection',
+          description: 'IoT-inspired water distribution monitoring dashboard designed to detect pipeline anomalies and reduce urban water wastage.',
+          tech: ['Python', 'MySQL', 'HTML/CSS', 'Analytics'],
+          github: 'https://github.com/',
+          demo: '#projects',
+          icon: 'fa-droplet'
+        },
+        {
+          title: 'Responsive Web UI Collection',
+          description: 'Multi-page responsive front-end templates engineered and tested during my Web Development Internship at Wiztech Automation and Solutions.',
+          tech: ['HTML5', 'CSS3', 'Responsive Design'],
+          github: 'https://github.com/',
+          demo: '#projects',
+          icon: 'fa-laptop-code'
+        },
+        {
+          title: 'Student Academic & DBMS Portal',
+          description: 'Normalized MySQL database schema paired with Java/Python CRUD operations for tracking student attendance and course grades.',
+          tech: ['Java', 'MySQL', 'SQL', 'JDBC'],
+          github: 'https://github.com/',
+          demo: '#projects',
+          icon: 'fa-server'
+        },
+        {
+          title: 'Interactive 3D Portfolio OS',
+          description: 'Self-contained glassmorphic 3D portfolio featuring live JSON state editing, automated image cropping, QR resume sharing, and WebGL visuals.',
+          tech: ['HTML5', 'Tailwind CSS', 'Three.js', 'JavaScript'],
+          github: 'https://github.com/',
+          demo: '#hero',
+          icon: 'fa-cube'
+        }
+      ],
+      experience: [
+        {
+          role: 'Web Development Intern',
+          company: 'Wiztech Automation and Solutions',
+          period: 'June 2026 (15 Days Intensive)',
+          highlights: [
+            'Gained hands-on experience in web development fundamentals using HTML and CSS.',
+            'Assisted in designing and building responsive web pages across desktop and mobile viewports.',
+            'Learned how front-end pages are structured, styled, and tested in a real industry work environment.',
+            'Collaborated with mentors and team members to deliver assigned tasks on schedule.'
+          ]
+        }
+      ],
+      certifications: [
+        {
+          title: 'Programming in Java',
+          issuer: 'NPTEL',
+          description: 'Mastered object-oriented programming, exception handling, multithreading, and Java collections.',
+          icon: 'fa-brands fa-java'
+        },
+        {
+          title: 'Data Structures and Algorithms (DSA)',
+          issuer: 'Infosys Springboard',
+          description: 'Completed comprehensive training on arrays, linked lists, trees, sorting, and algorithmic complexity.',
+          icon: 'fa-solid fa-diagram-project'
+        },
+        {
+          title: 'NASSCOM Certification',
+          issuer: 'NASSCOM FutureSkills',
+          description: 'Industry-aligned credential validating digital engineering readiness and core computing standards.',
+          icon: 'fa-solid fa-award'
+        }
+      ],
+      achievements: [
+        {
+          title: 'NPTEL Certified Java Developer',
+          description: 'Successfully earned NPTEL certification in Programming in Java during undergraduate studies.',
+          icon: 'fa-solid fa-medal'
+        },
+        {
+          title: 'Industry Web Internship',
+          description: 'Completed practical front-end training at Wiztech Automation and Solutions.',
+          icon: 'fa-solid fa-briefcase'
+        },
+        {
+          title: 'Infosys Springboard DSA',
+          description: 'Demonstrated strong problem-solving proficiency across foundational data structures.',
+          icon: 'fa-solid fa-code-branch'
+        },
+        {
+          title: 'College Tech & Coding Events',
+          description: 'Active participant in CSE workshops, coding challenges, and technical symposiums at Panimalar Engineering College.',
+          icon: 'fa-solid fa-trophy'
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'INDHUMATHI_PORTFOLIO_OS_V2';
+    let PORTFOLIO_CONFIG = loadPortfolioConfig();
+    let uploadedResumePdfUrl = null;
+    let uploadedResumePdfName = '';
+
+    function loadPortfolioConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return deepMerge(structuredClone(DEFAULT_PORTFOLIO_CONFIG), parsed);
+        }
+      } catch (e) {
+        console.warn('Using default portfolio config:', e);
+      }
+      return structuredClone(DEFAULT_PORTFOLIO_CONFIG);
+    }
+
+    function deepMerge(target, source) {
+      for (const key in source) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          target[key] = deepMerge(target[key] || {}, source[key]);
+        } else {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function savePortfolioConfig(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(PORTFOLIO_CONFIG));
+      } catch (e) {
+        showToast('Storage quota reached; changes active for current session.');
+      }
+      renderEntirePortfolio();
+      if (!silent) showToast('Portfolio updated & saved!');
+    }
+
+    function generateDefaultAvatarDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#060b19');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.25)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(256, 256, 210, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(256, 256, 175, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.32)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 132px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('IM', 256, 240);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.fillText('INDHUMATHI .M', 256, 336);
+
+      return c.toDataURL('image/png');
+    }
+
+    // =========================================================
+    // 2. REACTIVE DOM RENDERER
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyThemeTokens() {
+      const t = PORTFOLIO_CONFIG.theme;
+      const root = document.documentElement;
+      root.style.setProperty('--accent-primary', t.primary);
+      root.style.setProperty('--accent-secondary', t.secondary);
+      root.style.setProperty('--accent-tertiary', t.tertiary);
+      root.style.setProperty('--accent-gold', t.gold);
+
+      if (t.mode === 'light') {
+        root.classList.add('light-theme');
+        root.classList.remove('dark');
+        document.getElementById('theme-mode-icon').className = 'fa-solid fa-moon text-indigo-600';
+      } else {
+        root.classList.remove('light-theme');
+        root.classList.add('dark');
+        document.getElementById('theme-mode-icon').className = 'fa-solid fa-sun text-sky-400';
+      }
+
+      const cursorEl = document.getElementById('custom-cursor');
+      if (cursorEl) cursorEl.style.display = t.customCursor ? '' : 'none';
+
+      if (window.updateThreeTheme) window.updateThreeTheme(t);
+    }
+
+    function renderEntirePortfolio() {
+      applyThemeTokens();
+      const p = PORTFOLIO_CONFIG.personal;
+
+      // Brand & Hero
+      document.getElementById('nav-brand-name').textContent = p.name;
+      document.getElementById('hero-status-badge').textContent = p.statusBadge;
+      document.getElementById('hero-name').innerHTML = `<span class="gradient-text">${escapeHtml(p.name)}</span>`;
+      document.getElementById('hero-subtitle').textContent = p.subtitle;
+      document.getElementById('hero-tagline').textContent = p.tagline;
+      document.getElementById('footer-name').textContent = p.name;
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      // Profile Photo & Frame
+      const imgEl = document.getElementById('hero-profile-img');
+      imgEl.src = PORTFOLIO_CONFIG.profilePhoto.dataUrl || generateDefaultAvatarDataUrl();
+      imgEl.style.transform = `scale(${PORTFOLIO_CONFIG.profilePhoto.zoom || 1})`;
+
+      const ringWrap = document.getElementById('profile-ring-container');
+      const innerMask = document.getElementById('profile-inner-mask');
+      const isRounded = PORTFOLIO_CONFIG.profilePhoto.shape === 'rounded';
+      ringWrap.classList.toggle('rounded-[2.75rem]', isRounded);
+      ringWrap.classList.toggle('rounded-full', !isRounded);
+      innerMask.classList.toggle('rounded-[2.4rem]', isRounded);
+      innerMask.classList.toggle('rounded-full', !isRounded);
+
+      const spinOn = PORTFOLIO_CONFIG.profilePhoto.rotatingRing;
+      ringWrap.classList.toggle('ring-spin', spinOn);
+      innerMask.classList.toggle('ring-counter-spin', spinOn);
+
+      // Socials (Hero & Contact)
+      document.getElementById('hero-socials').innerHTML = PORTFOLIO_CONFIG.socials.map(s => `
+        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl glass-card text-xs font-medium flex items-center gap-2 hover:border-[var(--accent-primary)] transition-all">
+          <i class="${escapeHtml(s.icon)}" style="color: var(--accent-primary);"></i>
+          <span>${escapeHtml(s.label)}</span>
+        </a>
+      `).join('');
+
+      document.getElementById('contact-socials-grid').innerHTML = PORTFOLIO_CONFIG.socials.map(s => `
+        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-3.5 flex items-center gap-3 text-xs font-semibold hover:border-[var(--accent-primary)]">
+          <i class="${escapeHtml(s.icon)} text-base" style="color: var(--accent-primary);"></i>
+          <span>${escapeHtml(s.label)}</span>
+        </a>
+      `).join('');
+
+      // About Section
+      document.getElementById('about-objective').textContent = p.objective;
+      document.getElementById('about-bio').textContent = p.bio;
+      document.getElementById('about-location').textContent = p.location;
+      document.getElementById('strengths-list').innerHTML = p.strengths.map(st => `
+        <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-[var(--surface-border)] text-xs font-medium">${escapeHtml(st)}</span>
+      `).join('');
+      document.getElementById('languages-list').innerHTML = p.languages.map(lang => `
+        <span class="px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs font-medium">${escapeHtml(lang)}</span>
+      `).join('');
+
+      // Skills Section
+      document.getElementById('skills-container').innerHTML = PORTFOLIO_CONFIG.skills.map(cat => `
+        <div class="glass-card rounded-3xl p-6 sm:p-7 searchable-card" data-search="${escapeHtml(cat.category + ' ' + cat.items.map(i => i.name).join(' '))}">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-[var(--surface-border)] flex items-center justify-center" style="color: var(--accent-primary);">
+              <i class="fa-solid ${cat.icon || 'fa-code'} text-lg"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg">${escapeHtml(cat.category)}</h3>
+          </div>
+          <div class="space-y-3.5">
+            ${cat.items.map(item => `
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>${escapeHtml(item.name)}</span>
+                  <span class="font-mono text-[var(--text-muted)]">${escapeHtml(item.level)}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full" style="width: ${escapeHtml(item.level)}; background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Projects Section
+      document.getElementById('projects-container').innerHTML = PORTFOLIO_CONFIG.projects.map(proj => `
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between searchable-card group" data-search="${escapeHtml(proj.title + ' ' + proj.description + ' ' + proj.tech.join(' '))}">
+          <div>
+            <div class="h-36 rounded-2xl mb-5 flex items-center justify-center relative overflow-hidden border border-[var(--surface-border)]" style="background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 18%, transparent), color-mix(in srgb, var(--accent-secondary) 22%, transparent));">
+              <i class="fa-solid ${escapeHtml(proj.icon || 'fa-code')} text-4xl opacity-85 group-hover:scale-110 transition-transform duration-300" style="color: var(--accent-primary);"></i>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-mono bg-slate-950/60 text-slate-200 border border-white/10">Project</span>
+            </div>
+            <h3 class="font-display font-bold text-lg mb-2">${escapeHtml(proj.title)}</h3>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-4">${escapeHtml(proj.description)}</p>
+          </div>
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${proj.tech.map(t => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-[var(--surface-border)] text-[11px] font-mono">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <div class="flex items-center gap-2.5 pt-2 border-t border-[var(--surface-border)]">
+              <a href="${escapeHtml(proj.github)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                <i class="fa-brands fa-github"></i>
+                <span>GitHub</span>
+              </a>
+              <a href="${escapeHtml(proj.demo)}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Preview</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      // Education Section (College, HSC, SSLC)
+      document.getElementById('education-container').innerHTML = PORTFOLIO_CONFIG.education.map(edu => `
+        <div class="relative glass-card rounded-3xl p-6 searchable-card" data-search="${escapeHtml(edu.level + ' ' + edu.degree + ' ' + edu.institution)}">
+          <span class="absolute -left-[33px] top-6 w-3.5 h-3.5 rounded-full ring-4 ring-[var(--bg-base)]" style="background: var(--accent-secondary);"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/5 border border-[var(--surface-border)]" style="color: var(--accent-secondary);">${escapeHtml(edu.level)}</span>
+            <span class="text-xs font-mono text-[var(--text-muted)]">${escapeHtml(edu.period)}</span>
+          </div>
+          <h4 class="font-display font-bold text-lg">${escapeHtml(edu.degree)}</h4>
+          <p class="text-xs font-semibold mt-0.5" style="color: var(--accent-primary);">${escapeHtml(edu.institution)}</p>
+          <p class="text-xs font-mono mt-1" style="color: var(--accent-tertiary);">${escapeHtml(edu.score)}</p>
+          <p class="text-xs text-[var(--text-muted)] mt-2 leading-relaxed">${escapeHtml(edu.details)}</p>
+        </div>
+      `).join('');
+
+      // Internship Section
+      document.getElementById('experience-container').innerHTML = PORTFOLIO_CONFIG.experience.map(exp => `
+        <div class="relative glass-card rounded-3xl p-6 searchable-card" data-search="${escapeHtml(exp.role + ' ' + exp.company + ' ' + exp.highlights.join(' '))}">
+          <span class="absolute -left-[33px] top-6 w-3.5 h-3.5 rounded-full ring-4 ring-[var(--bg-base)]" style="background: var(--accent-primary);"></span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/5 border border-[var(--surface-border)]" style="color: var(--accent-primary);">${escapeHtml(exp.period)}</span>
+          <h4 class="font-display font-bold text-lg mt-2">${escapeHtml(exp.role)}</h4>
+          <p class="text-xs font-semibold mb-3" style="color: var(--accent-secondary);">${escapeHtml(exp.company)}</p>
+          <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+            ${exp.highlights.map(h => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check mt-0.5" style="color: var(--accent-tertiary);"></i><span>${escapeHtml(h)}</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // Certifications Section
+      document.getElementById('certifications-container').innerHTML = PORTFOLIO_CONFIG.certifications.map(cert => `
+        <div class="glass-card rounded-3xl p-6 searchable-card" data-search="${escapeHtml(cert.title + ' ' + cert.issuer + ' ' + cert.description)}">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-2xl bg-white/5 border border-[var(--surface-border)] flex items-center justify-center text-xl" style="color: var(--accent-primary);">
+              <i class="${escapeHtml(cert.icon || 'fa-solid fa-certificate')}"></i>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-sky-500/10 border border-sky-400/30" style="color: var(--accent-tertiary);">${escapeHtml(cert.issuer)}</span>
+          </div>
+          <h3 class="font-display font-bold text-lg">${escapeHtml(cert.title)}</h3>
+          <p class="text-xs text-[var(--text-muted)] mt-2 leading-relaxed">${escapeHtml(cert.description)}</p>
+        </div>
+      `).join('');
+
+      // Achievements Section
+      document.getElementById('achievements-container').innerHTML = PORTFOLIO_CONFIG.achievements.map(ach => `
+        <div class="glass-card rounded-3xl p-6 text-center searchable-card" data-search="${escapeHtml(ach.title + ' ' + ach.description)}">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 border border-[var(--surface-border)] flex items-center justify-center text-xl mb-3" style="color: var(--accent-secondary);">
+            <i class="${escapeHtml(ach.icon || 'fa-solid fa-award')}"></i>
+          </div>
+          <h3 class="font-display font-bold text-base">${escapeHtml(ach.title)}</h3>
+          <p class="text-xs text-[var(--text-muted)] mt-2 leading-relaxed">${escapeHtml(ach.description)}</p>
+        </div>
+      `).join('');
+
+      // Resume Hub Sync
+      document.getElementById('resume-version-badge').textContent = p.resumeVersion;
+      document.getElementById('res-name').textContent = p.name;
+      document.getElementById('res-title').textContent = p.subtitle;
+      document.getElementById('res-phone').textContent = p.phone;
+      document.getElementById('res-email').textContent = p.email;
+      document.getElementById('res-loc').textContent = p.location;
+      document.getElementById('res-objective').textContent = p.objective;
+
+      document.getElementById('res-education').innerHTML = PORTFOLIO_CONFIG.education.map(e => `
+        <div class="flex flex-col sm:flex-row sm:justify-between">
+          <div><strong>${escapeHtml(e.degree)}</strong> — ${escapeHtml(e.institution)}</div>
+          <div class="text-xs font-mono text-[var(--text-muted)]">${escapeHtml(e.period)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('res-experience').innerHTML = PORTFOLIO_CONFIG.experience.map(ex => `
+        <div>
+          <div class="flex flex-col sm:flex-row sm:justify-between">
+            <div><strong>${escapeHtml(ex.role)}</strong> — ${escapeHtml(ex.company)}</div>
+            <div class="text-xs font-mono text-[var(--text-muted)]">${escapeHtml(ex.period)}</div>
+          </div>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">${escapeHtml(ex.highlights.join(' '))}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('res-skills').textContent = PORTFOLIO_CONFIG.skills
+        .flatMap(c => c.items.map(i => i.name))
+        .join(' • ');
+
+      document.getElementById('res-certs').innerHTML = PORTFOLIO_CONFIG.certifications
+        .map(c => `<li>${escapeHtml(c.title)} (${escapeHtml(c.issuer)})</li>`)
+        .join('');
+
+      // Contact Details Sync
+      const emailLink = document.getElementById('contact-email-link');
+      emailLink.textContent = p.email;
+      emailLink.href = `mailto:${p.email}`;
+
+      const phoneLink = document.getElementById('contact-phone-link');
+      phoneLink.textContent = p.phone;
+      phoneLink.href = `tel:${p.phone.replace(/\s+/g, '')}`;
+
+      document.getElementById('contact-location-text').textContent = p.location;
+
+      // QR Code Update
+      renderResumeQrCode();
+    }
+
+    function renderResumeQrCode() {
+      const canvas = document.getElementById('resume-qr-canvas');
+      if (!canvas || typeof QRious === 'undefined') return;
+      const p = PORTFOLIO_CONFIG.personal;
+      const qrPayload = `${p.name} | ${p.subtitle} | ${p.email} | ${p.phone} | ${window.location.href}`;
+      new QRious({
+        element: canvas,
+        value: qrPayload,
+        size: 148,
+        foreground: '#060b19',
+        background: '#ffffff'
+      });
+    }
+
+    // =========================================================
+    // 3. LIVE PORTFOLIO STUDIO (CMS DRAWER & PHOTO EDITOR)
+    // =========================================================
+    let currentStudioTab = 'profile';
+
+    function openStudioTab(tabName) {
+      currentStudioTab = tabName || 'profile';
+      document.getElementById('studio-backdrop').classList.remove('hidden');
+      document.getElementById('studio-drawer').classList.remove('closed');
+      renderStudioTabContent();
+    }
+
+    function closeStudioDrawer() {
+      document.getElementById('studio-backdrop').classList.add('hidden');
+      document.getElementById('studio-drawer').classList.add('closed');
+    }
+
+    function renderStudioTabContent() {
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const active = btn.dataset.tab === currentStudioTab;
+        btn.className = `studio-tab px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${active ? 'bg-sky-500/25 text-sky-300' : 'hover:bg-white/5 text-[var(--text-secondary)]'}`;
+      });
+
+      const body = document.getElementById('studio-body');
+      const p = PORTFOLIO_CONFIG.personal;
+      const t = PORTFOLIO_CONFIG.theme;
+
+      if (currentStudioTab === 'profile') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <h4 class="font-display font-bold text-base text-sky-400">Personal &amp; Career Details</h4>
+            <div>
+              <label class="text-xs text-[var(--text-muted)]">Full Name</label>
+              <input id="ed-name" value="${escapeHtml(p.name)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+            </div>
+            <div>
+              <label class="text-xs text-[var(--text-muted)]">Professional Title</label>
+              <input id="ed-subtitle" value="${escapeHtml(p.subtitle)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+            </div>
+            <div>
+              <label class="text-xs text-[var(--text-muted)]">Animated Typing Roles (comma-separated)</label>
+              <input id="ed-roles" value="${escapeHtml(p.roles.join(', '))}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+            </div>
+            <div>
+              <label class="text-xs text-[var(--text-muted)]">Career Objective</label>
+              <textarea id="ed-objective" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]">${escapeHtml(p.objective)}</textarea>
+            </div>
+            <div>
+              <label class="text-xs text-[var(--text-muted)]">About Me Bio</label>
+              <textarea id="ed-bio" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]">${escapeHtml(p.bio)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-[var(--text-muted)]">Email</label>
+                <input id="ed-email" value="${escapeHtml(p.email)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+              </div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)]">Phone</label>
+                <input id="ed-phone" value="${escapeHtml(p.phone)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-[var(--text-muted)]">Location</label>
+                <input id="ed-location" value="${escapeHtml(p.location)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+              </div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)]">Resume Version Label</label>
+                <input id="ed-resver" value="${escapeHtml(p.resumeVersion)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/5 border border-[var(--surface-border)]" />
+              </div>
+            </div>
+            <button onclick="saveProfileEdits()" class="w-full py-3 rounded-xl text-white font-semibold text-xs shadow-lg" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+              Save Personal Details
+            </button>
+          </div>
+        `;
+      } else if (currentStudioTab === 'photo') {
+        const ph = PORTFOLIO_CONFIG.profilePhoto;
+        body.innerHTML = `
+          <div class="space-y-5">
+            <h4 class="font-display font-bold text-base text-sky-400">Profile Photo Studio</h4>
+            <div id="photo-dropzone" class="border-2 border-dashed border-sky-400/50 rounded-2xl p-6 text-center bg-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up text-3xl text-sky-400 mb-2"></i>
+              <p class="font-semibold text-xs">Drag &amp; drop a profile photo here, or click to browse</p>
+              <p class="text-[11px] text-[var(--text-muted)] mt-1">Automatically center-crops &amp; optimizes to 512×512 HD</p>
+              <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="setPhotoShape('circle')" class="py-2.5 rounded-xl border text-xs font-semibold ${ph.shape === 'circle' ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-[var(--surface-border)] bg-white/5'}">
+                <i class="fa-regular fa-circle mr-1.5"></i>Circular Frame
+              </button>
+              <button onclick="setPhotoShape('rounded')" class="py-2.5 rounded-xl border text-xs font-semibold ${ph.shape === 'rounded' ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-[var(--surface-border)] bg-white/5'}">
+                <i class="fa-regular fa-square mr-1.5"></i>Modern Squircle
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-[var(--surface-border)]">
+              <span class="text-xs font-semibold">Rotating Neon Gradient Ring</span>
+              <button onclick="toggleRotatingRing()" class="px-3 py-1 rounded-lg text-xs font-bold ${ph.rotatingRing ? 'bg-sky-500/20 text-sky-300' : 'bg-white/10'}">
+                ${ph.rotatingRing ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <div>
+              <label class="text-xs text-[var(--text-muted)] flex justify-between">
+                <span>Hover / Frame Zoom</span>
+                <span>${Math.round((ph.zoom || 1) * 100)}%</span>
+              </label>
+              <input type="range" min="1" max="1.4" step="0.05" value="${ph.zoom || 1}" oninput="updatePhotoZoom(this.value)" class="w-full mt-1 accent-sky-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="removePhotoBackground()" class="py-2.5 px-3 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Auto Remove BG</span>
+              </button>
+              <button onclick="resetProfilePhoto()" class="py-2.5 px-3 rounded-xl bg-white/5 border border-[var(--surface-border)] text-xs font-semibold">
+                Reset to Monogram
+              </button>
+            </div>
+          </div>
+        `;
+        setupPhotoDropzone();
+      } else if (currentStudioTab === 'theme') {
+        const presets = [
+          { name: 'Engineering Navy & Cyan', primary: '#0ea5e9', secondary: '#6366f1', tertiary: '#38bdf8', gold: '#0ea5e9' },
+          { name: 'Deep Cobalt & Sky', primary: '#2563eb', secondary: '#0284c7', tertiary: '#38bdf8', gold: '#2563eb' },
+          { name: 'Steel Teal & Slate', primary: '#0891b2', secondary: '#334155', tertiary: '#22d3ee', gold: '#0891b2' },
+          { name: 'Midnight Indigo', primary: '#4f46e5', secondary: '#0ea5e9', tertiary: '#818cf8', gold: '#4f46e5' }
+        ];
+        const scenes = [
+          { id: 'constellation', label: 'Neural Constellation' },
+          { id: 'wavegrid', label: 'Cybernetic Wave Grid' },
+          { id: 'orbital', label: 'Orbital Code Rings' },
+          { id: 'aurora', label: 'Aurora Light Ribbons' }
+        ];
+        body.innerHTML = `
+          <div class="space-y-5">
+            <h4 class="font-display font-bold text-base text-sky-400">60-30-10 Theme &amp; Kinetic Motion Engine</h4>
+            <div>
+              <label class="text-xs text-[var(--text-muted)] block mb-2">Resume-Aligned Monochromatic-Analogous Presets</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${presets.map(pr => `
+                  <button onclick="applyColorPreset('${pr.name}','${pr.primary}','${pr.secondary}','${pr.tertiary}','${pr.gold}')" class="p-3 rounded-xl border border-[var(--surface-border)] bg-white/5 hover:border-sky-400 text-left flex items-center justify-between">
+                    <span class="text-xs font-semibold">${pr.name}</span>
+                    <span class="flex gap-1">
+                      <span class="w-3 h-3 rounded-full" style="background:${pr.primary}"></span>
+                      <span class="w-3 h-3 rounded-full" style="background:${pr.secondary}"></span>
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-[var(--text-muted)]">Primary 10% Accent</label>
+                <input type="color" value="${t.primary}" onchange="updateCustomColor('primary', this.value)" class="w-full h-9 rounded-lg cursor-pointer bg-transparent" />
+              </div>
+              <div>
+                <label class="text-[11px] text-[var(--text-muted)]">Analogous Depth Accent</label>
+                <input type="color" value="${t.secondary}" onchange="updateCustomColor('secondary', this.value)" class="w-full h-9 rounded-lg cursor-pointer bg-transparent" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs text-[var(--text-muted)] block mb-2">3D Background Motion Scene</label>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                ${scenes.map(sc => `
+                  <button onclick="setBgStyle('${sc.id}')" class="p-3 rounded-xl border font-semibold ${t.bgStyle === sc.id ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-[var(--surface-border)] bg-white/5'}">
+                    ${sc.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs text-[var(--text-muted)] block mb-2">Motion Speed &amp; Intensity</label>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                ${['calm', 'dynamic', 'reduced'].map(sp => `
+                  <button onclick="setMotionSpeed('${sp}')" class="p-2.5 rounded-xl border capitalize font-semibold ${t.motionSpeed === sp ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-[var(--surface-border)] bg-white/5'}">
+                    ${sp}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-[var(--surface-border)]">
+              <span class="text-xs font-semibold">Custom Magnetic Glow Cursor</span>
+              <button onclick="toggleCustomCursor()" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">${t.customCursor ? 'Enabled' : 'Disabled'}</button>
+            </div>
+          </div>
+        `;
+      } else if (currentStudioTab === 'education') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="font-display font-bold text-base text-indigo-400">Education (College, HSC, SSLC)</h4>
+              <button onclick="addEducationItem()" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">+ Add Entry</button>
+            </div>
+            ${PORTFOLIO_CONFIG.education.map((e, idx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-mono text-indigo-400">#${idx + 1} ${escapeHtml(e.level)}</span>
+                  <button onclick="deleteArrayItem('education', ${idx})" class="text-xs text-rose-400 hover:underline">Delete</button>
+                </div>
+                <input value="${escapeHtml(e.level)}" onchange="updateArrayField('education', ${idx}, 'level', this.value)" placeholder="Level (College / HSC / SSLC)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <input value="${escapeHtml(e.degree)}" onchange="updateArrayField('education', ${idx}, 'degree', this.value)" placeholder="Degree / Stream" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <input value="${escapeHtml(e.institution)}" onchange="updateArrayField('education', ${idx}, 'institution', this.value)" placeholder="Institution" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input value="${escapeHtml(e.period)}" onchange="updateArrayField('education', ${idx}, 'period', this.value)" placeholder="Year / Period" class="px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                  <input value="${escapeHtml(e.score)}" onchange="updateArrayField('education', ${idx}, 'score', this.value)" placeholder="CGPA / Percentage" class="px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                </div>
+                <textarea rows="2" onchange="updateArrayField('education', ${idx}, 'details', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs">${escapeHtml(e.details)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'skills') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <h4 class="font-display font-bold text-base text-sky-400">Skills &amp; Proficiency</h4>
+            ${PORTFOLIO_CONFIG.skills.map((cat, cIdx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2.5">
+                <div class="flex justify-between items-center">
+                  <input value="${escapeHtml(cat.category)}" onchange="updateArrayField('skills', ${cIdx}, 'category', this.value)" class="font-bold text-xs px-2.5 py-1 rounded bg-white/5 border border-[var(--surface-border)]" />
+                  <button onclick="addSkillToCategory(${cIdx})" class="text-xs text-sky-400 hover:underline">+ Add Skill</button>
+                </div>
+                ${cat.items.map((sk, sIdx) => `
+                  <div class="flex items-center gap-2">
+                    <input value="${escapeHtml(sk.name)}" onchange="updateSkillItem(${cIdx}, ${sIdx}, 'name', this.value)" class="flex-1 px-2.5 py-1 rounded bg-white/5 border border-[var(--surface-border)] text-xs" />
+                    <input value="${escapeHtml(sk.level)}" onchange="updateSkillItem(${cIdx}, ${sIdx}, 'level', this.value)" class="w-16 px-2 py-1 rounded bg-white/5 border border-[var(--surface-border)] text-xs text-center font-mono" />
+                    <button onclick="removeSkillItem(${cIdx}, ${sIdx})" class="text-rose-400 text-xs px-1.5"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'projects') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="font-display font-bold text-base text-indigo-400">Projects Portfolio</h4>
+              <button onclick="addProjectItem()" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">+ Add Project</button>
+            </div>
+            ${PORTFOLIO_CONFIG.projects.map((pr, idx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-xs font-mono text-indigo-400">Project #${idx + 1}</span>
+                  <button onclick="deleteArrayItem('projects', ${idx})" class="text-xs text-rose-400 hover:underline">Delete</button>
+                </div>
+                <input value="${escapeHtml(pr.title)}" onchange="updateArrayField('projects', ${idx}, 'title', this.value)" placeholder="Project Title" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <textarea rows="2" onchange="updateArrayField('projects', ${idx}, 'description', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs">${escapeHtml(pr.description)}</textarea>
+                <input value="${escapeHtml(pr.tech.join(', '))}" onchange="updateProjectTech(${idx}, this.value)" placeholder="Technologies (comma-separated)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input value="${escapeHtml(pr.github)}" onchange="updateArrayField('projects', ${idx}, 'github', this.value)" placeholder="GitHub URL" class="px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                  <input value="${escapeHtml(pr.demo)}" onchange="updateArrayField('projects', ${idx}, 'demo', this.value)" placeholder="Live Demo URL" class="px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'experience') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="font-display font-bold text-base text-sky-400">Internships</h4>
+              <button onclick="addExperienceItem()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold">+ Add Internship</button>
+            </div>
+            ${PORTFOLIO_CONFIG.experience.map((ex, idx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-xs font-mono text-sky-400">Internship #${idx + 1}</span>
+                  <button onclick="deleteArrayItem('experience', ${idx})" class="text-xs text-rose-400 hover:underline">Delete</button>
+                </div>
+                <input value="${escapeHtml(ex.role)}" onchange="updateArrayField('experience', ${idx}, 'role', this.value)" placeholder="Role" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <input value="${escapeHtml(ex.company)}" onchange="updateArrayField('experience', ${idx}, 'company', this.value)" placeholder="Company" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <input value="${escapeHtml(ex.period)}" onchange="updateArrayField('experience', ${idx}, 'period', this.value)" placeholder="Period" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <textarea rows="3" onchange="updateExpHighlights(${idx}, this.value)" placeholder="One bullet point per line" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs">${escapeHtml(ex.highlights.join('\n'))}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'certifications') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="font-display font-bold text-base text-sky-400">Certifications</h4>
+              <button onclick="addCertItem()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold">+ Add Certification</button>
+            </div>
+            ${PORTFOLIO_CONFIG.certifications.map((c, idx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-xs font-mono text-sky-400">Cert #${idx + 1}</span>
+                  <button onclick="deleteArrayItem('certifications', ${idx})" class="text-xs text-rose-400 hover:underline">Delete</button>
+                </div>
+                <input value="${escapeHtml(c.title)}" onchange="updateArrayField('certifications', ${idx}, 'title', this.value)" placeholder="Certificate Name" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <input value="${escapeHtml(c.issuer)}" onchange="updateArrayField('certifications', ${idx}, 'issuer', this.value)" placeholder="Issuing Organization" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <textarea rows="2" onchange="updateArrayField('certifications', ${idx}, 'description', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs">${escapeHtml(c.description)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'achievements') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="font-display font-bold text-base text-indigo-400">Achievements</h4>
+              <button onclick="addAchievementItem()" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">+ Add Achievement</button>
+            </div>
+            ${PORTFOLIO_CONFIG.achievements.map((a, idx) => `
+              <div class="p-4 rounded-2xl bg-white/5 border border-[var(--surface-border)] space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-xs font-mono text-indigo-400">Achievement #${idx + 1}</span>
+                  <button onclick="deleteArrayItem('achievements', ${idx})" class="text-xs text-rose-400 hover:underline">Delete</button>
+                </div>
+                <input value="${escapeHtml(a.title)}" onchange="updateArrayField('achievements', ${idx}, 'title', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs" />
+                <textarea rows="2" onchange="updateArrayField('achievements', ${idx}, 'description', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white/5 border border-[var(--surface-border)] text-xs">${escapeHtml(a.description)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentStudioTab === 'config') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <h4 class="font-display font-bold text-base text-sky-400">Reusable JSON Configuration</h4>
+            <p class="text-xs text-[var(--text-muted)]">Export your complete portfolio data as a portable JSON file, import an existing configuration, or reset back to INDHUMATHI .M's default resume template.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="exportConfigJson()" class="py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold">
+                <i class="fa-solid fa-file-export mr-1.5"></i>Export JSON
+              </button>
+              <label class="py-2.5 px-3 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold text-center cursor-pointer">
+                <i class="fa-solid fa-file-import mr-1.5"></i>Import JSON
+                <input type="file" accept="application/json" onchange="importConfigJson(event)" class="hidden" />
+              </label>
+              <button onclick="resetAllToDefault()" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-semibold">
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Default
+              </button>
+            </div>
+            <pre class="p-3 rounded-xl bg-slate-950/70 border border-[var(--surface-border)] text-[11px] font-mono overflow-x-auto max-h-72 text-slate-300">${escapeHtml(JSON.stringify(PORTFOLIO_CONFIG, null, 2))}</pre>
+          </div>
+        `;
+      }
+    }
+
+    // Studio Mutation Helpers
+    window.saveProfileEdits = function() {
+      const p = PORTFOLIO_CONFIG.personal;
+      p.name = document.getElementById('ed-name').value.trim() || p.name;
+      p.subtitle = document.getElementById('ed-subtitle').value.trim() || p.subtitle;
+      p.roles = document.getElementById('ed-roles').value.split(',').map(s => s.trim()).filter(Boolean);
+      p.objective = document.getElementById('ed-objective').value.trim();
+      p.bio = document.getElementById('ed-bio').value.trim();
+      p.email = document.getElementById('ed-email').value.trim();
+      p.phone = document.getElementById('ed-phone').value.trim();
+      p.location = document.getElementById('ed-location').value.trim();
+      p.resumeVersion = document.getElementById('ed-resver').value.trim();
+      savePortfolioConfig();
+    };
+
+    window.applyColorPreset = function(name, primary, secondary, tertiary, gold) {
+      Object.assign(PORTFOLIO_CONFIG.theme, { presetName: name, primary, secondary, tertiary, gold });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.updateCustomColor = function(key, val) {
+      PORTFOLIO_CONFIG.theme[key] = val;
+      savePortfolioConfig(true);
+    };
+    window.setBgStyle = function(bg) {
+      PORTFOLIO_CONFIG.theme.bgStyle = bg;
+      const quickSelect = document.getElementById('quick-bg-scene');
+      if (quickSelect) quickSelect.value = bg;
+      savePortfolioConfig(true);
+      renderStudioTabContent();
+    };
+    window.setMotionSpeed = function(speed) {
+      PORTFOLIO_CONFIG.theme.motionSpeed = speed;
+      const quickSpeedBtn = document.getElementById('quick-motion-speed');
+      if (quickSpeedBtn) quickSpeedBtn.textContent = speed.charAt(0).toUpperCase() + speed.slice(1);
+      savePortfolioConfig(true);
+      renderStudioTabContent();
+    };
+    window.toggleCustomCursor = function() {
+      PORTFOLIO_CONFIG.theme.customCursor = !PORTFOLIO_CONFIG.theme.customCursor;
+      savePortfolioConfig(true);
+      renderStudioTabContent();
+    };
+
+    window.updateArrayField = function(arrKey, idx, field, val) {
+      PORTFOLIO_CONFIG[arrKey][idx][field] = val;
+      savePortfolioConfig(true);
+    };
+    window.deleteArrayItem = function(arrKey, idx) {
+      PORTFOLIO_CONFIG[arrKey].splice(idx, 1);
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.addEducationItem = function() {
+      PORTFOLIO_CONFIG.education.push({ level: 'Diploma / Course', degree: 'New Qualification', institution: 'Institution Name', period: '2026', score: 'Distinction', details: 'Key coursework and academic focus.' });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.addSkillToCategory = function(cIdx) {
+      PORTFOLIO_CONFIG.skills[cIdx].items.push({ name: 'New Technology', level: '80%' });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.updateSkillItem = function(cIdx, sIdx, field, val) {
+      PORTFOLIO_CONFIG.skills[cIdx].items[sIdx][field] = val;
+      savePortfolioConfig(true);
+    };
+    window.removeSkillItem = function(cIdx, sIdx) {
+      PORTFOLIO_CONFIG.skills[cIdx].items.splice(sIdx, 1);
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.addProjectItem = function() {
+      PORTFOLIO_CONFIG.projects.push({ title: 'New Engineering Project', description: 'Describe the problem solved and architecture.', tech: ['Python', 'HTML/CSS'], github: 'https://github.com/', demo: '#projects', icon: 'fa-code' });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.updateProjectTech = function(idx, str) {
+      PORTFOLIO_CONFIG.projects[idx].tech = str.split(',').map(s => s.trim()).filter(Boolean);
+      savePortfolioConfig(true);
+    };
+    window.addExperienceItem = function() {
+      PORTFOLIO_CONFIG.experience.push({ role: 'Software Intern', company: 'Tech Organization', period: '2026', highlights: ['Contributed to full-stack development and testing.'] });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.updateExpHighlights = function(idx, text) {
+      PORTFOLIO_CONFIG.experience[idx].highlights = text.split('\n').map(s => s.trim()).filter(Boolean);
+      savePortfolioConfig(true);
+    };
+    window.addCertItem = function() {
+      PORTFOLIO_CONFIG.certifications.push({ title: 'New Certification', issuer: 'Issuing Authority', description: 'Verified skills and training outcome.', icon: 'fa-solid fa-certificate' });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+    window.addAchievementItem = function() {
+      PORTFOLIO_CONFIG.achievements.push({ title: 'New Milestone', description: 'Recognized for technical excellence.', icon: 'fa-solid fa-trophy' });
+      savePortfolioConfig();
+      renderStudioTabContent();
+    };
+
+    // Photo Studio: Drag & Drop, Auto Square Crop, Edge Background Removal
+    function setupPhotoDropzone() {
+      const dz = document.getElementById('photo-dropzone');
+      const inp = document.getElementById('photo-file-input');
+      if (!dz || !inp) return;
+      dz.onclick = () => inp.click();
+      dz.ondragover = e => { e.preventDefault(); dz.classList.add('border-sky-300'); };
+      dz.ondragleave = () => dz.classList.remove('border-sky-300');
+      dz.ondrop = e => {
+        e.preventDefault();
+        dz.classList.remove('border-sky-300');
+        if (e.dataTransfer.files[0]) processAndCropImage(e.dataTransfer.files[0]);
+      };
+      inp.onchange = e => { if (e.target.files[0]) processAndCropImage(e.target.files[0]); };
+    }
+
+    function processAndCropImage(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          PORTFOLIO_CONFIG.profilePhoto.dataUrl = canvas.toDataURL('image/png', 0.92);
+          savePortfolioConfig();
+          showToast('Photo cropped & optimized to 512×512 HD!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.removePhotoBackground = function() {
+      const src = PORTFOLIO_CONFIG.profilePhoto.dataUrl;
+      if (!src) {
+        showToast('Upload a portrait photo first to remove its backdrop.');
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        const r0 = d[0], g0 = d[1], b0 = d[2];
+        const tol = 58;
+        for (let i = 0; i < d.length; i += 4) {
+          const dist = Math.hypot(d[i] - r0, d[i + 1] - g0, d[i + 2] - b0);
+          if (dist < tol) d[i + 3] = 0;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        PORTFOLIO_CONFIG.profilePhoto.dataUrl = c.toDataURL('image/png');
+        savePortfolioConfig();
+        showToast('Background removed!');
+      };
+      img.src = src;
+    };
+
+    window.setPhotoShape = function(shape) {
+      PORTFOLIO_CONFIG.profilePhoto.shape = shape;
+      savePortfolioConfig(true);
+      renderStudioTabContent();
+    };
+    window.toggleRotatingRing = function() {
+      PORTFOLIO_CONFIG.profilePhoto.rotatingRing = !PORTFOLIO_CONFIG.profilePhoto.rotatingRing;
+      savePortfolioConfig(true);
+      renderStudioTabContent();
+    };
+    window.updatePhotoZoom = function(val) {
+      PORTFOLIO_CONFIG.profilePhoto.zoom = parseFloat(val);
+      savePortfolioConfig(true);
+    };
+    window.resetProfilePhoto = function() {
+      PORTFOLIO_CONFIG.profilePhoto.dataUrl = '';
+      savePortfolioConfig();
+    };
+
+    // JSON Export / Import / Reset
+    window.exportConfigJson = function() {
+      const blob = new Blob([JSON.stringify(PORTFOLIO_CONFIG, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'indhumathi_portfolio_config.json';
+      a.click();
+      showToast('Exported portfolio configuration JSON!');
+    };
+    window.importConfigJson = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          PORTFOLIO_CONFIG = deepMerge(structuredClone(DEFAULT_PORTFOLIO_CONFIG), parsed);
+          savePortfolioConfig();
+          renderStudioTabContent();
+          showToast('Imported JSON configuration!');
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    window.resetAllToDefault = function() {
+      localStorage.removeItem(STORAGE_KEY);
+      PORTFOLIO_CONFIG = structuredClone(DEFAULT_PORTFOLIO_CONFIG);
+      savePortfolioConfig();
+      renderStudioTabContent();
+      showToast('Reset to INDHUMATHI .M default portfolio!');
+    };
+
+    // =========================================================
+    // 4. RESUME PDF UPLOAD, DOWNLOAD & SHARE
+    // =========================================================
+    function initResumeHubActions() {
+      const pdfInput = document.getElementById('resume-pdf-input');
+      pdfInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (uploadedResumePdfUrl) URL.revokeObjectURL(uploadedResumePdfUrl);
+        uploadedResumePdfUrl = URL.createObjectURL(file);
+        uploadedResumePdfName = file.name;
+        document.getElementById('uploaded-pdf-filename').textContent = file.name;
+        document.getElementById('pdf-upload-label').textContent = file.name;
+        document.getElementById('uploaded-pdf-frame').src = uploadedResumePdfUrl;
+        document.getElementById('uploaded-pdf-wrapper').classList.remove('hidden');
+        document.getElementById('live-resume-sheet-content').classList.add('hidden');
+        showToast('Custom Resume PDF loaded into preview!');
+      });
+
+      document.getElementById('remove-uploaded-pdf-btn').addEventListener('click', () => {
+        uploadedResumePdfUrl = null;
+        document.getElementById('uploaded-pdf-wrapper').classList.add('hidden');
+        document.getElementById('live-resume-sheet-content').classList.remove('hidden');
+        document.getElementById('pdf-upload-label').textContent = 'Choose PDF File';
+      });
+
+      document.getElementById('download-resume-btn').addEventListener('click', () => {
+        if (uploadedResumePdfUrl) {
+          const a = document.createElement('a');
+          a.href = uploadedResumePdfUrl;
+          a.download = uploadedResumePdfName || 'Indhumathi_M_Resume.pdf';
+          a.click();
+          showToast('Downloading uploaded Resume PDF...');
+        } else {
+          showToast('Opening Print / Save as PDF dialog...');
+          setTimeout(() => window.print(), 300);
+        }
+      });
+
+      document.getElementById('share-resume-btn').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = window.location.href;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Portfolio & Resume link copied to clipboard!');
+      });
+    }
+
+    // =========================================================
+    // 5. KINETIC 4-SCENE THREE.JS BACKGROUND MOTION ENGINE
+    // =========================================================
+    function initThreeEngine() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0, 30);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const world = new THREE.Group();
+      scene.add(world);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambient);
+      const pLight1 = new THREE.PointLight(0x0ea5e9, 2.4, 90);
+      pLight1.position.set(16, 14, 18);
+      scene.add(pLight1);
+      const pLight2 = new THREE.PointLight(0x6366f1, 2.0, 90);
+      pLight2.position.set(-16, -12, 14);
+      scene.add(pLight2);
+
+      // --- SCENE 1: NEURAL DATA CONSTELLATION ---
+      const constellationGroup = new THREE.Group();
+      world.add(constellationGroup);
+
+      const nodeCount = 56;
+      const nodes = [];
+      const nodeGeo = new THREE.SphereGeometry(0.18, 12, 12);
+      const nodeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+
+      for (let i = 0; i < nodeCount; i++) {
+        const mesh = new THREE.Mesh(nodeGeo, nodeMat);
+        mesh.position.set(
+          (Math.random() - 0.5) * 44,
+          (Math.random() - 0.5) * 28,
+          (Math.random() - 0.5) * 18 - 4
+        );
+        constellationGroup.add(mesh);
+        nodes.push({
+          mesh,
+          basePos: mesh.position.clone(),
+          vx: (Math.random() - 0.5) * 0.025,
+          vy: (Math.random() - 0.5) * 0.025,
+          vz: (Math.random() - 0.5) * 0.015
+        });
+      }
+
+      const maxSegments = nodeCount * 8;
+      const linePositions = new Float32Array(maxSegments * 6);
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.22 });
+      const constellationLines = new THREE.LineSegments(lineGeo, lineMat);
+      constellationGroup.add(constellationLines);
+
+      // --- SCENE 2: CYBERNETIC WAVE GRID ---
+      const waveGroup = new THREE.Group();
+      world.add(waveGroup);
+      const waveGeo = new THREE.PlaneGeometry(68, 42, 44, 28);
+      const waveMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, wireframe: true, transparent: true, opacity: 0.22 });
+      const waveMesh = new THREE.Mesh(waveGeo, waveMat);
+      waveMesh.rotation.x = -Math.PI * 0.36;
+      waveMesh.position.set(0, -6, -6);
+      waveGroup.add(waveMesh);
+      const waveOrigZ = Float32Array.from(waveGeo.attributes.position.array);
+
+      // --- SCENE 3: ORBITAL CODE RINGS ---
+      const orbitalGroup = new THREE.Group();
+      world.add(orbitalGroup);
+      const rings = [];
+      [6.5, 9.5, 13.0].forEach((radius, idx) => {
+        const rGeo = new THREE.TorusGeometry(radius, 0.045, 12, 96);
+        const rMat = new THREE.MeshBasicMaterial({
+          color: idx % 2 === 0 ? 0x0ea5e9 : 0x6366f1,
+          transparent: true,
+          opacity: 0.32
+        });
+        const ring = new THREE.Mesh(rGeo, rMat);
+        ring.rotation.x = 0.7 + idx * 0.35;
+        ring.rotation.y = idx * 0.5;
+        orbitalGroup.add(ring);
+        rings.push(ring);
+      });
+      const coreOcta = new THREE.Mesh(
+        new THREE.OctahedronGeometry(2.6, 1),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.28 })
+      );
+      orbitalGroup.add(coreOcta);
+
+      // --- SCENE 4: AURORA LIGHT RIBBONS ---
+      const auroraGroup = new THREE.Group();
+      world.add(auroraGroup);
+      const ribbons = [];
+      for (let r = 0; r < 3; r++) {
+        const ribGeo = new THREE.PlaneGeometry(60, 7, 48, 4);
+        const ribMat = new THREE.MeshBasicMaterial({
+          color: r % 2 === 0 ? 0x0ea5e9 : 0x6366f1,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide
+        });
+        const rib = new THREE.Mesh(ribGeo, ribMat);
+        rib.position.set(0, (r - 1) * 6.5, -10 - r * 3);
+        rib.rotation.z = (r - 1) * 0.12;
+        auroraGroup.add(rib);
+        ribbons.push({ mesh: rib, base: Float32Array.from(ribGeo.attributes.position.array), offset: r * 1.8 });
+      }
+
+      // Ambient Starfield Dust
+      const pCount = 420;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i++) pPos[i] = (Math.random() - 0.5) * 76;
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ size: 0.18, color: 0x38bdf8, transparent: true, opacity: 0.65 });
+      const particles = new THREE.Points(pGeo, pMat);
+      world.add(particles);
+
+      window.updateThreeTheme = function(themeObj) {
+        const c1 = new THREE.Color(themeObj.primary);
+        const c2 = new THREE.Color(themeObj.secondary);
+        pLight1.color = c1;
+        pLight2.color = c2;
+        nodeMat.color = c1;
+        lineMat.color = c1;
+        waveMat.color = c1;
+        coreOcta.material.color = c1;
+        pMat.color = c1;
+        rings.forEach((rg, idx) => { rg.material.color = idx % 2 === 0 ? c1 : c2; });
+        ribbons.forEach((rb, idx) => { rb.mesh.material.color = idx % 2 === 0 ? c1 : c2; });
+
+        const style = themeObj.bgStyle || 'constellation';
+        constellationGroup.visible = style === 'constellation';
+        waveGroup.visible = style === 'wavegrid';
+        orbitalGroup.visible = style === 'orbital';
+        auroraGroup.visible = style === 'aurora';
+
+        const hexLayer = document.getElementById('hex-layer');
+        if (hexLayer) hexLayer.style.opacity = style === 'wavegrid' ? '0.07' : '0.14';
+      };
+      window.updateThreeTheme(PORTFOLIO_CONFIG.theme);
+
+      let mx = 0, my = 0;
+      window.addEventListener('mousemove', e => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 2;
+        my = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function loop() {
+        requestAnimationFrame(loop);
+        const speedMode = PORTFOLIO_CONFIG.theme.motionSpeed || 'dynamic';
+        const speedMul = speedMode === 'reduced' ? 0.22 : (speedMode === 'calm' ? 0.55 : 1.0);
+        const t = clock.getElapsedTime() * speedMul;
+
+        // 1. Animate Neural Data Constellation + Cursor Gravity
+        if (constellationGroup.visible) {
+          const cursorWorld = new THREE.Vector3(mx * 20, -my * 13, 0);
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.mesh.position.x += n.vx * speedMul;
+            n.mesh.position.y += n.vy * speedMul;
+            n.mesh.position.z += n.vz * speedMul;
+
+            if (Math.abs(n.mesh.position.x) > 23) n.vx *= -1;
+            if (Math.abs(n.mesh.position.y) > 15) n.vy *= -1;
+            if (Math.abs(n.mesh.position.z + 4) > 10) n.vz *= -1;
+
+            const distToCursor = n.mesh.position.distanceTo(cursorWorld);
+            if (distToCursor < 7.5) {
+              n.mesh.position.lerp(cursorWorld, 0.008 * speedMul);
+            }
+          }
+
+          let ptr = 0;
+          const posArr = lineGeo.attributes.position.array;
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const d = nodes[i].mesh.position.distanceTo(nodes[j].mesh.position);
+              if (d < 6.8 && ptr < posArr.length - 6) {
+                posArr[ptr++] = nodes[i].mesh.position.x;
+                posArr[ptr++] = nodes[i].mesh.position.y;
+                posArr[ptr++] = nodes[i].mesh.position.z;
+                posArr[ptr++] = nodes[j].mesh.position.x;
+                posArr[ptr++] = nodes[j].mesh.position.y;
+                posArr[ptr++] = nodes[j].mesh.position.z;
+              }
+            }
+          }
+          for (let k = ptr; k < posArr.length; k++) posArr[k] = 0;
+          lineGeo.attributes.position.needsUpdate = true;
+        }
+
+        // 2. Animate Cybernetic Wave Grid
+        if (waveGroup.visible) {
+          const wArr = waveGeo.attributes.position.array;
+          for (let i = 0; i < wArr.length; i += 3) {
+            const x = waveOrigZ[i];
+            const y = waveOrigZ[i + 1];
+            wArr[i + 2] = Math.sin(x * 0.22 + t * 1.6) * 1.15 + Math.cos(y * 0.28 + t * 1.3) * 1.15;
+          }
+          waveGeo.attributes.position.needsUpdate = true;
+        }
+
+        // 3. Animate Orbital Code Rings
+        if (orbitalGroup.visible) {
+          coreOcta.rotation.y += 0.006 * speedMul;
+          coreOcta.rotation.x += 0.004 * speedMul;
+          rings.forEach((rg, idx) => {
+            rg.rotation.z += (idx % 2 === 0 ? 0.005 : -0.004) * speedMul;
+            rg.rotation.y += 0.003 * speedMul;
+          });
+        }
+
+        // 4. Animate Aurora Light Ribbons
+        if (auroraGroup.visible) {
+          ribbons.forEach(rb => {
+            const arr = rb.mesh.geometry.attributes.position.array;
+            for (let i = 0; i < arr.length; i += 3) {
+              const x = rb.base[i];
+              arr[i + 2] = Math.sin(x * 0.16 + t * 1.4 + rb.offset) * 2.4;
+              arr[i + 1] = rb.base[i + 1] + Math.cos(x * 0.12 + t + rb.offset) * 0.9;
+            }
+            rb.mesh.geometry.attributes.position.needsUpdate = true;
+          });
+        }
+
+        particles.rotation.y = t * 0.025;
+        world.rotation.y += (mx * 0.15 - world.rotation.y) * 0.04;
+        world.rotation.x += (-my * 0.11 - world.rotation.x) * 0.04;
+        camera.position.y = -(window.scrollY * 0.004);
+        renderer.render(scene, camera);
+      }
+      loop();
+    }
+
+    // =========================================================
+    // 6. TYPING EFFECT, SEARCH, CURSOR, VISITOR COUNTER & BOOT
+    // =========================================================
+    function initTypingLoop() {
+      const el = document.getElementById('typing-role');
+      let rIdx = 0, cIdx = 0, del = false;
+      function step() {
+        const list = PORTFOLIO_CONFIG.personal.roles.length ? PORTFOLIO_CONFIG.personal.roles : ['Computer Science Engineer'];
+        const cur = list[rIdx % list.length];
+        el.textContent = del ? cur.slice(0, --cIdx) : cur.slice(0, ++cIdx);
+        let delay = del ? 42 : 85;
+        if (!del && cIdx === cur.length) { del = true; delay = 1700; }
+        else if (del && cIdx === 0) { del = false; rIdx++; delay = 320; }
+        setTimeout(step, delay);
+      }
+      step();
+    }
+
+    function initSearchFilter() {
+      const inputs = [document.getElementById('global-search-input'), document.getElementById('mobile-search-input')];
+      const statusBar = document.getElementById('search-status-bar');
+      const statusText = document.getElementById('search-status-text');
+
+      function applyFilter(q) {
+        const term = q.trim().toLowerCase();
+        const cards = document.querySelectorAll('.searchable-card');
+        if (!term) {
+          cards.forEach(c => c.classList.remove('hidden'));
+          statusBar.classList.add('hidden');
+          return;
+        }
+        let matches = 0;
+        cards.forEach(c => {
+          const hay = (c.dataset.search || '').toLowerCase();
+          const ok = hay.includes(term);
+          c.classList.toggle('hidden', !ok);
+          if (ok) matches++;
+        });
+        statusText.textContent = `Showing ${matches} matching item(s) for "${q}"`;
+        statusBar.classList.remove('hidden');
+      }
+
+      inputs.forEach(inp => {
+        if (!inp) return;
+        inp.addEventListener('input', e => {
+          inputs.forEach(other => { if (other && other !== inp) other.value = e.target.value; });
+          applyFilter(e.target.value);
+        });
+      });
+
+      document.getElementById('reset-search-banner').addEventListener('click', () => {
+        inputs.forEach(inp => { if (inp) inp.value = ''; });
+        applyFilter('');
+      });
+
+      window.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const desktopInp = document.getElementById('global-search-input');
+          if (desktopInp) desktopInp.focus();
+        }
+      });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 3500);
+    }
+
+    window.addEventListener('load', () => {
+      // Loading Bar Progress & Smooth Reveal
+      const bar = document.getElementById('loader-bar');
+      bar.style.width = '100%';
+      setTimeout(() => document.getElementById('loader-screen').classList.add('hidden-loader'), 420);
+
+      // Visitor Counter
+      const vKey = 'INDHUMATHI_PORTFOLIO_VISITS';
+      const visits = (parseInt(localStorage.getItem(vKey) || '128', 10) + 1);
+      localStorage.setItem(vKey, String(visits));
+      document.getElementById('visitor-counter-val').textContent = visits;
+
+      // Render Portfolio & Start Engines
+      renderEntirePortfolio();
+      initThreeEngine();
+      initTypingLoop();
+      initSearchFilter();
+      initResumeHubActions();
+
+      // Scroll Progress & Reveal Observer
+      const progressBar = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = docH > 0 ? `${(window.scrollY / docH) * 100}%` : '0%';
+      }, { passive: true });
+
+      const revObs = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+      // Custom Cursor Tracking
+      const cursor = document.getElementById('custom-cursor');
+      window.addEventListener('mousemove', e => {
+        if (!PORTFOLIO_CONFIG.theme.customCursor) return;
+        cursor.style.left = `${e.clientX}px`;
+        cursor.style.top = `${e.clientY}px`;
+        const interactive = e.target.closest('a, button, input, textarea, select, label');
+        cursor.classList.toggle('cursor-hover', Boolean(interactive));
+      });
+
+      // Theme Mode Toggle
+      document.getElementById('theme-mode-toggle').addEventListener('click', () => {
+        PORTFOLIO_CONFIG.theme.mode = PORTFOLIO_CONFIG.theme.mode === 'dark' ? 'light' : 'dark';
+        savePortfolioConfig(false);
+      });
+
+      // Quick Background Scene & Motion Speed Controls
+      const quickScene = document.getElementById('quick-bg-scene');
+      const quickSpeed = document.getElementById('quick-motion-speed');
+      if (quickScene) {
+        quickScene.value = PORTFOLIO_CONFIG.theme.bgStyle || 'constellation';
+        quickScene.addEventListener('change', e => setBgStyle(e.target.value));
+      }
+      if (quickSpeed) {
+        const curSp = PORTFOLIO_CONFIG.theme.motionSpeed || 'dynamic';
+        quickSpeed.textContent = curSp.charAt(0).toUpperCase() + curSp.slice(1);
+        quickSpeed.addEventListener('click', () => {
+          const order = ['dynamic', 'calm', 'reduced'];
+          const next = order[(order.indexOf(PORTFOLIO_CONFIG.theme.motionSpeed || 'dynamic') + 1) % order.length];
+          setMotionSpeed(next);
+        });
+      }
+
+      // Studio Drawer Controls
+      document.getElementById('open-studio-btn').addEventListener('click', () => openStudioTab('profile'));
+      document.getElementById('close-studio-btn').addEventListener('click', closeStudioDrawer);
+      document.getElementById('studio-backdrop').addEventListener('click', closeStudioDrawer);
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentStudioTab = btn.dataset.tab;
+          renderStudioTabContent();
+        });
+      });
+
+      // Mobile Navigation Toggle
+      const mobBtn = document.getElementById('mobile-nav-btn');
+      const mobMenu = document.getElementById('mobile-nav-menu');
+      mobBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-link').forEach(a => a.addEventListener('click', () => mobMenu.classList.add('hidden')));
+
+      // Contact Form Submit
+      document.getElementById('contact-form').addEventListener('submit', e => {
+        e.preventDefault();
+        showToast(`Message sent to ${PORTFOLIO_CONFIG.personal.name}!`);
+        e.target.reset();
+      });
+    });
+  </script>
+</body>
+</html>
